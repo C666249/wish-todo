@@ -17,6 +17,10 @@
 
 直接打开 `index.html` 即可运行（配图在 `assets/`，页面其余部分可离线使用），进度保存在当前浏览器。
 
+在线演示：https://c666249.github.io/wish-todo/
+
+> 说明：主仓库是 `Lily1788/wish-todo`，本版由 `C666249` 账号以 fork 形式发布（`C666249/wish-todo`），GitHub Pages 从 fork 的 `main` 分支构建。
+
 动效参考 Fluid Motion Vault（FMV）：
 
 - 底栏玻璃凝片果冻 Tab `FMV-TAB-GLASS-GEL-001`（共享高亮片 510ms 凝胶迁移 + 圆角偏心回弹 + 图标上浮）
