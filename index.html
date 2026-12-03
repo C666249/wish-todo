@@ -15,6 +15,7 @@
   --gold:#f0c268;--line:#efe3d3;
   --shadow:0 10px 30px rgba(90,60,40,.08);
   --ease:cubic-bezier(.22,1,.36,1);
+  --sheetMs:420ms;
 }
 *{box-sizing:border-box}
 body{margin:0;background:#efe7db}
@@ -168,10 +169,14 @@ footer{position:sticky;bottom:0;z-index:6;background:color-mix(in srgb,var(--pap
 /* ---------- wish sheet (FMV-GLASS-ORIGIN-SHEET-001) ---------- */
 #sheetWrap{position:fixed;inset:0;z-index:40;display:flex;align-items:flex-end;justify-content:center}
 #sheetWrap[hidden]{display:none}
-.scrim{position:absolute;inset:0;background:rgba(46,34,26,.42);backdrop-filter:blur(4px);opacity:0;transition:opacity 360ms ease}
+/* scrim: plain tint only — a full-screen backdrop-filter re-blurs every frame and janks the sheet */
+.scrim{position:absolute;inset:0;background:rgba(46,34,26,.46);opacity:0;transition:opacity var(--sheetMs) ease;will-change:opacity}
 #sheetWrap[data-open="true"] .scrim{opacity:1}
-.wishSheet{position:relative;width:min(430px,100%);max-height:min(80dvh,660px);overflow:auto;background:var(--paper);border-radius:30px 30px 0 0;box-shadow:0 -18px 50px rgba(60,40,20,.3);padding:10px 16px calc(18px + env(safe-area-inset-bottom));transform:translateY(72%) scale(.86);transform-origin:50% 0;transition:transform 490ms cubic-bezier(.22,1,.36,1)}
+.wishSheet{position:relative;width:min(430px,100%);max-height:min(80dvh,660px);overflow:auto;overscroll-behavior:contain;background:var(--paper);border-radius:30px 30px 0 0;box-shadow:0 -18px 50px rgba(60,40,20,.3);padding:10px 16px calc(18px + env(safe-area-inset-bottom));transform:translateY(74%) scale(.88);transform-origin:50% 0;transition:transform var(--sheetMs) cubic-bezier(.22,1,.36,1);will-change:transform;backface-visibility:hidden}
 #sheetWrap[data-open="true"] .wishSheet{transform:none}
+/* exit is shorter than entry: a long slide-down feels laggy */
+#sheetWrap[data-open="false"] .wishSheet{transition-duration:280ms;transition-timing-function:cubic-bezier(.4,0,.72,.4)}
+#sheetWrap[data-open="false"] .scrim{transition-duration:280ms}
 .grab{width:40px;height:5px;border-radius:99px;background:#e7dcc9;margin:4px auto 12px}
 .sHead{display:flex;align-items:center;gap:9px}
 .sHead h2{font-size:18px}
@@ -200,8 +205,14 @@ footer{position:sticky;bottom:0;z-index:6;background:color-mix(in srgb,var(--pap
 .heroCard{background:radial-gradient(ellipse at top right,#ffe9c2,transparent 60%),linear-gradient(135deg,#f7c5b6,#fdf0e6);border-radius:24px;padding:16px;display:flex;gap:12px;align-items:center;color:#7c4a41}
 .heroCard h1{font-size:21px}
 .mascot{width:64px;flex:none}
-.search{display:flex;background:var(--paper);border-radius:16px;margin:12px 0;padding:5px;box-shadow:var(--shadow)}
+.search{position:relative;display:flex;background:var(--paper);border-radius:16px;margin:12px 0;padding:5px;box-shadow:var(--shadow);isolation:isolate}
+/* soft red-gold breathing halo around the whole pill; no hard focus ring */
+.search::after{content:'';position:absolute;inset:-4px;border-radius:20px;z-index:-1;background:linear-gradient(100deg,#f6b06a,#ef655d,#f7c66b,#f0a06b,#f6b06a);background-size:220% 100%;opacity:0;filter:blur(7px);transition:opacity .38s ease;pointer-events:none}
+.search:focus-within::after{opacity:.5;animation:glowBreath 3.2s ease-in-out infinite,glowShift 7s linear infinite}
+@keyframes glowBreath{0%,100%{opacity:.26}50%{opacity:.66}}
+@keyframes glowShift{to{background-position:220% 0}}
 .search input{border:0;flex:1;min-width:0;padding:8px 10px;background:none}
+.search input:focus,.search input:focus-visible{outline:none}
 .search input::placeholder{color:var(--muted)}
 .search .icon{margin:8px 4px 8px 10px;stroke-width:2}
 .search button{background:var(--roseSoft);color:var(--roseDeep);border-radius:12px;padding:0 15px;font-weight:700;font-size:13px}
@@ -255,6 +266,25 @@ footer{position:sticky;bottom:0;z-index:6;background:color-mix(in srgb,var(--pap
 .water .growth{animation-delay:.24s}
 @keyframes drop{30%{opacity:1}80%{opacity:1;transform:translateY(44px)}100%{opacity:0;transform:translateY(48px) scale(1.5,.5)}}
 @keyframes grow{from{transform:scale(.55,.4);opacity:.5}to{transform:scale(1);opacity:1}}
+
+/* ---------- daily deeds: 5 drops ---------- */
+.dropNum{font-weight:700;color:var(--roseDeep);font-size:13px;flex:none}
+.dropRow{display:flex;gap:7px;margin:10px 0 6px}
+.dropSlot{flex:1;height:34px;max-width:56px;border-radius:12px;display:grid;place-items:center;background:#f4ece0;color:#cfc0ad;transition:background .3s ease,color .3s ease,box-shadow .3s ease}
+.dropSlot .icon{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.9}
+.dropSlot.on{background:linear-gradient(140deg,#fbdcb0,#f7b8b2);color:#c9535a;box-shadow:0 4px 12px rgba(207,90,80,.16)}
+.dropSlot.on .icon{fill:currentColor;stroke:none}
+.calRow{display:flex;gap:6px;margin:12px 0 2px}
+.calCell{flex:1;border-radius:14px;background:#f7f1e6;padding:8px 0 7px;display:grid;place-items:center;gap:5px;color:var(--muted);font-size:11px;transition:background .3s ease,color .3s ease}
+.calCell b{font-weight:600;font-size:11.5px}
+.calCell .icon{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.9}
+.calDot{width:5px;height:5px;border-radius:50%;background:#e2d6c4;display:block}
+.calCell.today{background:#fdeee4;color:#c9535a;box-shadow:inset 0 0 0 1.5px #f4c9bf}
+.calCell.done{background:linear-gradient(160deg,#fcdfc0,#f8c9c4);color:#b8504f}
+.calCell.done .icon{fill:currentColor;stroke:none}
+.donateRow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 6px}
+.donateBtn{background:var(--roseSoft);color:var(--roseDeep);border-radius:14px;padding:11px 0;font-weight:700;font-size:13px}
+.wcDrops{font-size:10.5px;color:var(--muted);flex:none}
 
 /* ---------- toast & modal ---------- */
 #toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:88vw;z-index:60;padding:10px 15px;background:#49342e;color:#fff;border-radius:13px;font-size:13.5px;box-shadow:0 10px 26px rgba(40,25,15,.35)}
@@ -327,8 +357,7 @@ try{
   }
 }catch{}
 const persist=()=>{try{localStorage.setItem(key,JSON.stringify(state));}catch{}};
-const doneCount=w=>w?Object.keys(w.done).length:0;
-const LV=15;
+const doneCount=w=>w?Object.keys(w.done).length:0;const LV=15;
 const lv=()=>1+Math.floor(state.flowers/LV);
 const lvPct=()=>state.flowers%LV/LV*100;
 const money=cents=>(cents/100).toFixed(2);
@@ -380,6 +409,18 @@ const catalog={
   }
 };
 
+/* ---------- daily deeds: 每完成一件好事 = 1 滴水，集满 5 滴让心愿开花 ---------- */
+const DROPS=5;
+const deeds=[
+  {t:'caption',label:'校对字幕',desc:'帮项目视频校对 1 句字幕',icon:'caption'},
+  {t:'quiz',label:'每日益答',desc:'答对 1 道公益小知识',icon:'quiz'},
+  {t:'steps',label:'运动捐步',desc:'走够 6,000 步兑换公益金',icon:'shoe'},
+  {t:'wildlife',label:'野生动物纠错',desc:'识别并纠正 1 条错误信息',icon:'paw'},
+  {t:'read',label:'读一篇文章',desc:'了解助学金用途并答题',icon:'book'}
+];
+const deedOf=t=>deeds.find(d=>d.t===t);
+const drops=w=>w?deeds.filter(d=>w.done[d.t]).length:0;
+
 /* ---------- icons (real SVG geometry, FMV icon policy) ---------- */
 const iconPaths={
   home:'M3 11 12 4l9 7v9h-6v-6H9v6H3z',
@@ -396,7 +437,12 @@ const iconPaths={
   list:'M5 3h14v18H5zm3 5h8m-8 4h8m-8 4h5',
   check:'m5 13 4 4 10-11',
   paw:'M7 15q5-6 10 0c4 5-1 6-5 4-4 2-9 1-5-4zM5 10V8m5 0V5m5 3V5m4 5V8',
-  shoe:'M3 15c5 0 5-4 7-8l4 4 5 1q3 1 2 6H3z'
+  shoe:'M3 15c5 0 5-4 7-8l4 4 5 1q3 1 2 6H3z',
+  drop:'M12 3.5c3.1 4.6 6 7.4 6 10.4a6 6 0 0 1-12 0c0-3 2.9-5.8 6-10.4z',
+  quiz:'M9.4 9.2a2.7 2.7 0 1 1 4.2 2.4c-.8.5-1.5 1.1-1.5 2.2m-.1 3.1v.2M3.5 12a8.5 8.5 0 1 0 17 0 8.5 8.5 0 0 0-17 0z',
+  caption:'M4 5.5h16V15H10l-6 4.5zM8 9.5h4m-4 3h7',
+  gift:'M4 11h16v8.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19.5zM3 7.6h18v3.4H3zM12 7.6V21M12 7.6C10 7.6 8 7 7.4 5.4 6.9 4 8 3 9.2 3 11 3 12 5.6 12 7.6zm0 0c2 0 4-.6 4.6-2.2C17.1 4 16 3 14.8 3 13 3 12 5.6 12 7.6z',
+  cal:'M4 6.5h16V20H4zM4 10.5h16M8 3.5v4m8-4v4'
 };
 const icon=k=>'<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="'+iconPaths[k]+'" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const flowerSvg=cls=>'<svg class="iFlower '+(cls||'')+'" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="6.6" r="3.4" fill="currentColor"/><circle cx="17.7" cy="10.6" r="3.4" fill="currentColor"/><circle cx="15.6" cy="17.3" r="3.4" fill="currentColor"/><circle cx="8.4" cy="17.3" r="3.4" fill="currentColor"/><circle cx="6.3" cy="10.6" r="3.4" fill="currentColor"/><circle cx="12" cy="11.9" r="2.5" fill="#ffd98a"/></svg>';
@@ -499,6 +545,9 @@ function taskContent(t,p,w){
     }
     case 'quiz':
       return '<div class="cascRow"><h3>传统四大名绣不包括哪一种？</h3>'+choice('苏绣',false)+choice('湘绣',false)+choice('串珠绣',true)+'</div>';
+    case 'wildlife':
+      return '<div class="cascRow"><h3>这条科普信息哪里不对？</h3><p class="story" style="margin-top:6px">「遇到受伤的野生鸟类，最好先带回家喂点米饭，等它养好了再放生。」</p></div>'+
+        '<div class="cascRow">'+choice('不对：应联系当地野生动物救助机构',true)+choice('没问题，这样做很善良',false)+'</div>';
     case 'caption':
       return '<div class="cascRow"><figure class="photoCover"><div class="photoFrame">'+sceneSchool()+'<img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/3/36/Students_learning_in_China_%286416178725%29.jpg/960px-Students_learning_in_China_%286416178725%29.jpg" width="960" height="720" alt="贵州西江乡村课堂实拍" referrerpolicy="no-referrer" onerror="this.hidden=true"><span class="photoTag">字幕练习 · 模拟画面</span></div><figcaption>贵州西江乡村课堂 · 演示配图 · <a href="https://commons.wikimedia.org/wiki/File:Students_learning_in_China_(6416178725).jpg">Thomas Galvez</a> · <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a></figcaption></figure><p class="story" style="margin-top:8px">点字幕中的词语，选择正确写法。</p></div>'+
         lines.map((l,i)=>'<div class="cascRow sub">'+l[0]+btn(w.edits[i]?l[2]:l[1],'edit:'+i,'','aria-pressed="'+w.edits[i]+'"')+l[3]+'</div>').join('')+
@@ -512,7 +561,7 @@ function taskContent(t,p,w){
         '<div class="cascRow"><div class="row">'+btn(icon('share')+'复制分享文案','copy:share','mBtn press grow')+btn('我已分享','did:share','mBtn primary press grow')+'</div><small class="mini">分享行为为模拟演示，直接点「我已分享」也可继续。</small></div>';
     }
     case 'invite':{
-      const link='https://lily1788.github.io/wish-todo/?from='+p.title;
+      const link='https://c666249.github.io/wish-todo/V2?from='+p.title;
       return '<div class="cascRow"><div class="shareCard"><q>和你一起，为「'+p.title+'」完成心愿清单</q><span class="mini">'+link+' · 演示链接</span></div></div>'+
         '<div class="cascRow"><div class="row">'+btn(icon('heart')+'复制邀请链接','copy:invite','mBtn press grow')+btn('邀请已成功','did:invite','mBtn primary press grow')+'</div><small class="mini">邀请为模拟演示，点「邀请已成功」即可完成。</small></div>';
     }
@@ -521,14 +570,45 @@ function taskContent(t,p,w){
 const lines=[['这张','课昨','课桌','陪我写完每一次作业。'],['放学后，我们一起打','蓝球','篮球','。'],['','他门','他们','说，下学期还想参加读书会。']];
 function ctaState(w){
   if(!w)return{label:'立即参与',act:'join',icon:'sprout'};
-  const n=doneCount(w);
+  const n=drops(w);
   if(w.settled)return{label:'查看机构反馈',act:'go:feedback',icon:'heart'};
-  if(n===3)return{label:'让心愿开花',act:'go:bloom',icon:'sprout'};
-  return{label:'继续行动 · '+n+'/3',act:'scrollTasks',icon:'next'};
+  if(n>=DROPS)return{label:'集满 '+DROPS+' 滴 · 让心愿开花',act:'go:bloom',icon:'sprout'};
+  if(state.page==='daily')return{label:'选一件善事开始 · 还差 '+(DROPS-n)+' 滴',act:'scrollTasks',icon:'drop'};
+  return{label:'去日行一善 · 还差 '+(DROPS-n)+' 滴',act:'go:daily',icon:'drop'};
+}
+const dropSlots=n=>Array.from({length:DROPS},(_,i)=>'<span class="dropSlot'+(i<n?' on':'')+'" aria-hidden="true">'+icon('drop')+'</span>').join('');
+function dailyPage(){
+  const p=catalog[state.pid],w=state.wishes[state.pid],n=drops(w);
+  const today=new Date(),days=Array.from({length:DROPS},(_,i)=>{const d=new Date(today);d.setDate(today.getDate()-(DROPS-1-i));return d;});
+  return '<div class="pane">'+
+    '<section class="card dayCard" data-rv>'+
+      '<div class="row between"><h2>今天的善事</h2><span class="dropNum" id="dropCount">'+n+'/'+DROPS+' 滴水</span></div>'+
+      '<div class="calRow">'+days.map((d,i)=>'<div class="calCell'+(i===DROPS-1?' today':'')+(i<n?' done':'')+'"><b>'+(d.getMonth()+1)+'/'+d.getDate()+'</b>'+(i<n?icon('drop'):'<span class="calDot"></span>')+'</div>').join('')+'</div>'+
+      '<div class="dropRow" id="dropRow">'+dropSlots(n)+'</div>'+
+      '<small class="muted">'+(n>=DROPS?'集满 '+DROPS+' 滴了，心愿可以开花啦':'每完成一件好事得 1 滴水，集满 '+DROPS+' 滴即可让「'+p.title+'」开花')+'</small>'+
+    '</section>'+
+    '<h2 style="margin:16px 2px 2px">每天做好事</h2>'+
+    '<small class="muted" style="margin-left:2px">任选一件开始，随时可以停下</small>'+
+    '<section class="clamp" data-rv style="margin-top:8px">'+
+      deeds.map(d=>{
+        const done=w&&w.done[d.t];
+        return '<div class="task'+(done?' done':'')+'" data-task="'+d.t+'">'+
+          btn('<span class="check">'+(done?icon('check'):'')+'</span>'+
+            '<span class="grow"><b>'+d.label+'</b><small>'+d.desc+'</small></span>'+
+            (done?'<span class="got">+1 滴 已入库</span>':'<span class="reward">+1 滴</span>')+
+            (done?'':'<span class="chev"></span>'),
+            'open:'+d.t,'tHead press',
+            (done?'disabled ':'')+'aria-expanded="false" aria-controls="tk-'+d.t+'"')+
+          '<div class="shell" id="tk-'+d.t+'"'+(done?'':' inert')+'><div class="clip">'+(done?'':taskContent(d.t,p,w||{edits:[false,false,false],steps:false}))+'</div></div>'+
+        '</div>';
+      }).join('')+
+    '</section>'+
+    '<p class="muted center" style="margin-top:12px">好事均为概念演示，不产生真实捐赠。</p>'+
+  '</div>';
 }
 function projectPage(){
   const pid=state.pid,p=catalog[pid],w=state.wishes[pid];
-  const n=doneCount(w),locked=!w;
+  const n=drops(w);
   return '<div class="pane">'+
     '<div class="hero"><img src="'+p.img+'" alt="'+p.title+'配图" onload="this.classList.add(\'ready\')" onerror="this.classList.add(\'ready\')">'+
       '<div class="heroBar">'+btn(icon('back'),'go:'+(state.from==='garden'?'garden':'home'),'circBtn press','aria-label="返回"')+
@@ -540,23 +620,15 @@ function projectPage(){
       '<p class="story" data-rv>'+p.desc+'</p>'+
       (p.fund?'<div class="fund" data-rv><h3>还差 <b>'+money(eduLeft())+'</b> 元即可筹满 1 年助学金</h3><div class="meter" role="progressbar" aria-label="模拟项目进度" aria-valuenow="'+pct(eduLeft())+'"><i data-w="'+pct(eduLeft())+'"></i></div><div class="row between muted"><span>模拟项目进度 <b>'+pct(eduLeft())+'%</b></span><span>目标 2,399 元</span></div></div>':'')+
       '<div class="stats" data-rv>'+p.stats.map(s=>'<div class="stat"><b class="odo" data-counter="'+s[0]+'">'+s[0]+'</b><small>'+s[1]+'</small></div>').join('')+'</div>'+
-      '<section class="clamp" id="checklist" data-rv>'+
-        '<div class="clampHead"><h2>你的行动清单</h2><span class="clampCount" id="actCount">'+n+'/3</span></div>'+
-        '<span class="clampBar"><i id="clampBar" style="width:'+(n/3*100)+'%"></i></span>'+
-        '<small class="muted clampNote">'+(w?'完成后可获得小红花，并让花园的花开得更好':'预览模式 · 点下方「立即参与」解锁清单')+'</small>'+
-        p.actions.map(a=>{
-          const done=w&&w.done[a.t];
-          return '<div class="task'+(done?' done':'')+'" data-task="'+a.t+'">'+
-            btn('<span class="check">'+(done?icon('check'):'')+'</span>'+
-              '<span class="grow"><b>'+a.label+'</b><small>'+a.desc+'</small></span>'+
-              (done?'<span class="got">+'+a.r+' 已入库</span>':'<span class="reward">+'+a.r+' 小红花</span>')+
-              (done?'':'<span class="chev"></span>'),
-              'open:'+a.t,'tHead press',
-              (done?'disabled ':'')+'aria-expanded="false" aria-controls="tk-'+a.t+'"')+
-            '<div class="shell" id="tk-'+a.t+'"'+(done?'':' inert')+'><div class="clip">'+(done?'':taskContent(a.t,p,w||{edits:[false,false,false],steps:false}))+'</div></div>'+
-          '</div>';
-        }).join('')+
+      '<section class="card helpCard" id="checklist" data-rv>'+
+        '<div class="row between"><h2>帮助进度</h2><span class="dropNum" id="actCount">'+n+'/'+DROPS+' 滴水</span></div>'+
+        '<div class="dropRow">'+dropSlots(n)+'</div>'+
+        '<small class="muted">'+(w?'每完成一件好事得 1 滴水，集满 '+DROPS+' 滴就能让心愿开花':'预览模式 · 点下方「立即参与」开始日行一善')+'</small>'+
+        btn((w?'继续日行一善':'立即参与 · 开始日行一善'),w?'go:daily':'join','mBtn primary wide','style="margin-top:10px"')+
       '</section>'+
+      (p.fund?'<section class="card" data-rv><h2>直接支持这个心愿</h2><div class="donateRow">'+
+        btn('一起捐','donate:一起捐','donateBtn press')+btn('每月一捐','donate:每月一捐','donateBtn press')+btn('捐一笔','donate:捐一笔','donateBtn press')+
+        '</div><small class="muted">捐赠为概念演示，不会产生真实支付。</small></section>':'')+
       '<p class="muted center" style="margin-top:12px">本页数据均为概念演示，不构成真实募捐。</p>'+
     '</div>'+
   '</div>';
@@ -564,7 +636,8 @@ function projectPage(){
 function bloomPage(){
   const pid=state.pid,p=catalog[pid];
   return '<div class="pane">'+
-    '<section class="card center" style="padding-top:22px"><span class="badge">模拟结算</span><h1 style="margin-top:8px">心愿开花了</h1>'+plant(5,'big flower')+'<b>'+p.title+'</b></section>'+
+    '<section class="card center" style="padding-top:22px"><span class="badge">模拟结算</span><h1 style="margin-top:8px">心愿开花了</h1>'+plant(5,'big flower')+'<b>'+p.title+'</b>'+
+      '<div class="dropRow" style="justify-content:center;margin-top:10px">'+dropSlots(DROPS)+'</div><small class="muted">集满 '+DROPS+' 滴水</small></section>'+
     '<section class="card" data-rv><h2>爱心企业公益金</h2><p class="amount">'+p.settle.amount+'</p><p class="story" style="margin-top:6px">'+p.settle.note+'</p>'+
       '<div class="row between" style="margin-top:10px"><b>小红花</b><strong class="odo" data-counter="'+state.flowers+'" data-anim data-from="'+(state.flowers-3)+'">'+state.flowers+'</strong></div>'+
       (p.fund?'<div class="row between"><b>模拟项目进度</b><span id="pct">'+pct(82935)+'%</span></div><div class="meter"><i id="bloomMeter" style="width:'+pct(82935)+'%" data-w="'+pct(eduLeft())+'"></i></div><small>结算前 '+pct(82935)+'% · 结算后还差 '+money(eduLeft())+' 元</small>':'')+
@@ -579,18 +652,18 @@ function feedbackPage(){
     '<div style="border-radius:24px;overflow:hidden;margin:14px 15px 0">'+sceneLetter()+'</div>'+
     '<div style="padding:0 15px">'+
     '<section class="card" data-rv><span class="badge">模拟机构反馈</span><h1 style="margin-top:8px">'+p.feedback.title+'</h1><p class="story" style="margin-top:8px">'+p.feedback.body+'</p><p class="muted" style="margin-top:10px">'+p.feedback.sign+'<br>'+(w&&w.settled?date(w.settled):'')+'</p></section>'+
-    (w&&w.archive?btn('查看好事记录','go:records','cta press wide'):btn('归档到好事记录','archive','cta press wide'))+
+    (w&&w.archive?btn('查看公益足迹','go:records','cta press wide'):btn('归档到公益足迹','archive','cta press wide'))+
     '<p class="center" style="margin-top:8px">'+btn('重置演示','reset','reset')+'</p>'+
     '</div>'+
   '</div>';
 }
-const catOf=t=>({quiz:'答题',steps:'捐步',caption:'校对',read:'阅读',share:'分享',invite:'邀请'})[t]||'更多';
+const catOf=t=>({quiz:'答题',steps:'捐步',caption:'校对',read:'阅读',wildlife:'纠错'})[t]||'更多';
 function allRecords(){
   const out=[];
   for(const[pid,w]of Object.entries(state.wishes)){
     for(const[t,when]of Object.entries(w.done)){
-      const a=catalog[pid].actions.find(x=>x.t===t);
-      out.push({label:a?a.label:t,cat:catOf(t),when});
+      const d=deedOf(t);
+      out.push({label:d?d.label:t,cat:catOf(t),when});
     }
     if(w.archive)out.push({label:'心愿达成 · '+catalog[pid].title,cat:'心愿',when:w.archive});
   }
@@ -613,10 +686,10 @@ function journalPage(){
     (wishes.length?wishes.map(([pid,w])=>{
       const p=catalog[pid];
       return '<section class="card" data-rv>'+
-        '<div class="row"><span class="wcThumb" style="width:64px;height:50px"><img src="'+p.img+'" alt=""></span><div class="grow"><b>'+p.title+'</b><small>'+(w.settled?'已开花'+(w.archive?' · 已归档':''):'生长中 · '+doneCount(w)+'/3')+'</small></div></div>'+
+        '<div class="row"><span class="wcThumb" style="width:64px;height:50px"><img src="'+p.img+'" alt=""></span><div class="grow"><b>'+p.title+'</b><small>'+(w.settled?'已开花'+(w.archive?' · 已归档':''):'生长中 · '+drops(w)+'/'+DROPS+' 滴水')+'</small></div></div>'+
         '<div class="tl">'+
-          '<div class="tlItem'+(doneCount(w)===3?' ok':'')+'"><b>种下心愿</b><small> · '+date(w.savedAt)+'</small></div>'+
-          p.actions.filter(a=>w.done[a.t]).map(a=>'<div class="tlItem ok"><b>'+a.label+'</b><small> · '+date(w.done[a.t])+'</small></div>').join('')+
+          '<div class="tlItem'+(drops(w)>=DROPS?' ok':'')+'"><b>种下心愿</b><small> · '+date(w.savedAt)+'</small></div>'+
+          deeds.filter(d=>w.done[d.t]).map(d=>'<div class="tlItem ok"><b>'+d.label+'</b><small> · '+date(w.done[d.t])+'</small></div>').join('')+
           (w.settled?'<div class="tlItem ok"><b>心愿开花 · '+p.settle.amount+'</b><small> · '+date(w.settled)+'</small></div>':'')+
           (w.archive?'<div class="tlItem ok"><b>反馈已归档</b><small> · '+date(w.archive)+'</small></div>':'')+
         '</div></section>';
@@ -645,10 +718,11 @@ const pages={
   home:{title:'腾讯公益',view:homePage,tab:0},
   garden:{title:'小红花花园',view:gardenPage,tab:1,hideHeader:true},
   project:{title:()=>catalog[state.pid].title,view:projectPage,tab:()=>state.from==='garden'?1:0,back:()=>state.from==='garden'?'garden':'home'},
+  daily:{title:'日行一善',view:dailyPage,tab:1,back:'project'},
   mine:{title:'我的',view:minePage,tab:2},
   records:{title:'全部好事记录',view:recordsPage,tab:2,back:'mine'},
   journal:{title:'善意手账',view:journalPage,tab:2,back:'mine'},
-  bloom:{title:'心愿达成',view:bloomPage,tab:1,back:'project'},
+  bloom:{title:'心愿达成',view:bloomPage,tab:1,back:'daily'},
   feedback:{title:'项目反馈',view:feedbackPage,tab:1,back:'bloom'}
 };
 function dockHTML(idx){
@@ -675,7 +749,7 @@ function render(){
   prevThumb=$('#dockThumb')?.style.transform||'';
   $('#main').innerHTML=pg.view();
   $('#main').className=state.page==='garden'?'':'pad';
-  if(state.page==='project'){
+  if(state.page==='project'||state.page==='daily'){
     const cta=ctaState(state.wishes[state.pid]);
     $('#ft').innerHTML='<div class="ctaWrap">'+btn((cta.icon?icon(cta.icon):'')+cta.label,cta.act,'cta press')+'</div>'+dockHTML(tab);
   }else{
@@ -692,15 +766,16 @@ function render(){
   });
   mountCounters();
   if(state.page==='home')$('.search input').value=state.query;
-  const phase=['home','project','bloom','feedback'].indexOf(state.page);
-  $('.guide').innerHTML='<h2>心愿待办</h2><small>从一次善意，到一份公益反馈。</small><ol>'+['发现公益项目','立即参与种下心愿','完成 3 个行动','心愿开花与模拟结算','查看反馈并归档'].map((x,i)=>'<li '+(i===phase?'aria-current="step"':'')+'>'+x+'</li>').join('')+'</ol>';
+  const phase=['home','project','daily','bloom','feedback'].indexOf(state.page);
+  $('.guide').innerHTML='<h2>心愿待办</h2><small>从一次善意，到一份公益反馈。</small><ol>'+['存进花园','找回同一心愿','选择一项任务','集满 5 滴开花','查看反馈并归档'].map((x,i)=>'<li '+(i===phase?'aria-current="step"':'')+'>'+x+'</li>').join('')+'</ol>';
   observeReveals();
 }
 function observeReveals(){
   if(io)io.disconnect();
   const els=document.querySelectorAll('[data-rv]');
   if(!('IntersectionObserver'in window)||reduce.matches){els.forEach(el=>el.classList.add('in'));return;}
-  io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});},{rootMargin:'0px 0px -30% 0px'});
+  /* small negative margin only: a deep one leaves the page's last cards invisible forever */
+  io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});},{rootMargin:'0px 0px -8% 0px',threshold:0.01});
   els.forEach(el=>io.observe(el));
 }
 
@@ -750,12 +825,13 @@ function sheetHTML(){
   const wishes=Object.entries(state.wishes).sort((a,b)=>b[1].savedAt-a[1].savedAt);
   const pending=wishes.filter(([,w])=>!w.settled).length;
   const cards=wishes.map(([id,w])=>{
-    const p=catalog[id],n=doneCount(w);
+    const p=catalog[id],n=drops(w);
     return btn('<span class="wcThumb"><img src="'+p.img+'" alt=""></span>'+
       '<span class="wcBody"><b>'+p.title+'</b><small>'+p.short+'</small>'+
       '<span class="wcFoot"><span class="status '+(w.settled?'ok':'ing')+'">'+(w.settled?'已开花':'进行中')+'</span>'+
-      '<span class="wcBar"><i style="width:'+(w.settled?100:n/3*100)+'%"></i></span>'+
-      '<span class="wcAct">'+(w.settled?'查看反馈':n===3?'可开花':'去完成')+(w.settled?'':' '+n+'/3')+'</span></span></span><span class="chev"></span>',
+      '<span class="wcBar"><i style="width:'+(w.settled?100:n/DROPS*100)+'%"></i></span>'+
+      '<span class="wcDrops">'+n+'/'+DROPS+' 滴</span>'+
+      '<span class="wcAct">'+(w.settled?'查看反馈':n>=DROPS?'可开花':'去完成')+'</span></span></span><span class="chev"></span>',
       'sheetGo:'+id,'wishCard press');
   }).join('');
   return '<div class="grab" aria-hidden="true"></div>'+
@@ -784,12 +860,27 @@ function openSheet(origin){
   sheetOpen=true;
   setTimeout(()=>sheet.querySelector('.sClose')?.focus(),140);
 }
+const SHEET_MS=420; /* keep in sync with --sheetMs */
+const SHEET_OUT_MS=280;
+let closeTimer=null;
 function closeSheet(){
   if(!sheetOpen)return;
   sheetOpen=false;
-  const wrap=$('#sheetWrap');
+  const wrap=$('#sheetWrap'),sheet=wrap.querySelector('.wishSheet');
+  /* drop the staggered entrance animations so they don't fight the exit */
+  sheet.querySelectorAll('.sHead,.sSub,.wishCard,.sFoot,.empty').forEach(el=>el.getAnimations().forEach(a=>a.cancel()));
   wrap.dataset.open='false';
-  setTimeout(()=>{wrap.hidden=true;},340);
+  let done=false;
+  const finish=()=>{
+    if(done||wrap.dataset.open!=='false')return;
+    done=true;clearTimeout(closeTimer);
+    sheet.removeEventListener('transitionend',onEnd);
+    wrap.hidden=true;sheet.innerHTML='';
+  };
+  const onEnd=e=>{if(e.target===sheet&&e.propertyName==='transform')finish();};
+  sheet.addEventListener('transitionend',onEnd);
+  clearTimeout(closeTimer);
+  closeTimer=setTimeout(finish,SHEET_OUT_MS+120);
   $('.mailbox')?.focus();
 }
 
@@ -819,7 +910,7 @@ function go(page,pid){
   if(page==='project'){state.pid=pid||state.pid||'edu';}
   if(page==='bloom'){
     const w=state.wishes[state.pid];
-    if(!w||doneCount(w)!==3)page='project';
+    if(!w||drops(w)<DROPS)page='daily';
     else if(!w.settled){w.settled=new Date().toISOString();state.flowers+=3;persist();}
   }
   if(page==='feedback'){
@@ -848,12 +939,13 @@ function burst(el){
 }
 function finish(t){
   const pid=state.pid,w=state.wishes[pid];
-  const act=catalog[pid]?.actions.find(a=>a.t===t);
-  if(state.page!=='project'||!w||w.done[t]||!act)return;
+  const deed=deedOf(t);
+  if(!['project','daily'].includes(state.page)||!w||w.done[t]||!deed)return;
   if(t==='caption'&&!w.edits.every(Boolean))return;
   if(t==='steps'&&!w.steps)return;
   w.done[t]=new Date().toISOString();
-  state.flowers+=act.r;persist();
+  state.flowers+=1;persist();
+  const n=drops(w);
   const task=$('.task[data-task="'+t+'"]');
   if(task){
     task.classList.add('done');
@@ -863,22 +955,25 @@ function finish(t){
     check.innerHTML=icon('check');
     check.animate([{transform:'scale(.5)'},{transform:'scale(1.2)',offset:.6},{transform:'scale(1)'}],{duration:420,easing:'cubic-bezier(.22,1.35,.36,1)'});
     const rew=head.querySelector('.reward');
-    if(rew)rew.outerHTML='<span class="got">+'+act.r+' 已入库</span>';
+    if(rew)rew.outerHTML='<span class="got">+1 滴 已入库</span>';
     head.querySelector('.chev')?.remove();
     setDrawer(head,false);
     burst(check);
     if(!reduce.matches){
-      const chip=document.createElement('span');chip.className='flyChip';chip.textContent='+'+act.r;
+      const chip=document.createElement('span');chip.className='flyChip';chip.textContent='+1 滴';
       task.appendChild(chip);
       chip.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'translateY(-8px)',offset:.3},{opacity:0,transform:'translateY(-46px)'}],{duration:900,easing:'cubic-bezier(.22,1,.36,1)'}).onfinish=()=>chip.remove();
     }
   }
-  const n=doneCount(w);
-  const cc=$('#actCount');if(cc)cc.textContent=n+'/3';
-  const bar=$('#clampBar');if(bar)bar.style.width=n/3*100+'%';
+  ['#actCount','#dropCount'].forEach(sel=>{const el=$(sel);if(el)el.textContent=n+'/'+DROPS+' 滴水';});
+  const slots=$('#dropRow')||document.querySelector('.helpCard .dropRow');
+  if(slots)slots.innerHTML=dropSlots(n);
+  const cal=$('.calRow');
+  if(cal)[...cal.children].forEach((c,i)=>c.classList.toggle('done',i<n));
   const cta=ctaState(w),el=$('#ft .cta');
   if(el){el.dataset.act=cta.act;el.innerHTML=(cta.icon?icon(cta.icon):'')+cta.label;}
-  notify(t==='caption'?'演示入库 +'+act.r+' 朵小红花。字幕将与另外 2 位志愿者比对一致后生效。':'完成「'+act.label+'」，+'+act.r+' 朵小红花已存入花园');
+  notify(t==='caption'?'字幕已提交，将与另外 2 位志愿者比对后生效 · +1 滴':t==='steps'?'捐步成功 · +1 滴':'完成「'+deed.label+'」· +1 滴，花园多了一朵小红花');
+  if(n>=DROPS)setTimeout(()=>{if(state.page==='daily')notify('集满 '+DROPS+' 滴了，点下方让心愿开花。');},1200);
 }
 async function copyText(txt,ok){
   try{await navigator.clipboard.writeText(txt);notify(ok);}
@@ -886,12 +981,12 @@ async function copyText(txt,ok){
 }
 function remindInGarden(){
   for(const w of Object.values(state.wishes)){
-    if(!w.savedAt||w.settled||doneCount(w)===3)continue;
+    if(!w.savedAt||w.settled||drops(w)>=DROPS)continue;
     const elapsed=Date.now()-w.savedAt;
     const stage=elapsed>=172800000?2:elapsed>=86400000?1:0;
     if(stage<=(w.reminderStage||0))return;
     w.reminderStage=stage;persist();
-    notify('你的心愿还差 '+(3-doneCount(w))+' 个行动，点「心愿待办」继续。');
+    notify('你的心愿还差 '+(DROPS-drops(w))+' 滴水，点「心愿待办」继续。');
     return;
   }
 }
@@ -915,8 +1010,11 @@ document.addEventListener('click',e=>{
   switch(action){
     case 'tab':go(id);break;
     case 'go':
-      if(id==='bloom'&&(!w||doneCount(w)!==3)){go('project');notify('先完成 3 个行动，心愿才能开花。');break;}
+      if(id==='bloom'&&(!w||drops(w)<DROPS)){go(w?'daily':'project');notify('集满 '+DROPS+' 滴，心愿才能开花。');break;}
       go(id);break;
+    case 'donate':
+      modal('模拟捐赠 · '+id,'这是概念演示，不会产生真实支付。真实场景下会拉起公益项目的捐赠流程，善款由具备公开募捐资质的机构接收。',btn('知道了','close','mBtn primary press'));
+      break;
     case 'proj':state.from='home';go('project',id);break;
     case 'wish':openSheet(button);break;
     case 'sheetGo':closeSheet();state.from='garden';go('project',id);break;
@@ -925,19 +1023,19 @@ document.addEventListener('click',e=>{
     case 'join':{
       if(state.wishes[state.pid])break;
       state.wishes[state.pid]={...newWish(),savedAt:Date.now()};
-      persist();render();
-      notify('心愿种子已种进花园，完成 3 个行动就能让心愿开花。');
-      const cl=$('#checklist');
-      if(cl)cl.scrollIntoView({behavior:reduce.matches?'auto':'smooth',block:'start'});
+      persist();
+      go('daily');
+      notify('心愿已种进花园，完成 '+DROPS+' 件好事就能让它开花。');
       break;
     }
     case 'scrollTasks':{
-      $('#checklist')?.scrollIntoView({behavior:reduce.matches?'auto':'smooth',block:'start'});
-      if(w){
-        const first=catalog[state.pid].actions.find(a=>!w.done[a.t]);
-        if(first){
-          const head=$('.task[data-task="'+first.t+'"] .tHead');
-          if(head&&head.getAttribute('aria-expanded')!=='true')setDrawer(head,true);
+      const w2=state.wishes[state.pid];
+      const first=deeds.find(d=>!w2||!w2.done[d.t]);
+      if(first){
+        const head=$('.task[data-task="'+first.t+'"] .tHead');
+        if(head){
+          head.scrollIntoView({behavior:reduce.matches?'auto':'smooth',block:'center'});
+          if(head.getAttribute('aria-expanded')!=='true')setDrawer(head,true);
         }
       }
       break;
@@ -984,7 +1082,7 @@ document.addEventListener('click',e=>{
     }
     case 'done':finish(id);break;
     case 'copy':
-      copyText(id==='share'?'「'+catalog[pid].title+'」'+catalog[pid].short+'——我在小红花花园完成了一次守护，你也来吧。':'https://lily1788.github.io/wish-todo/ 「'+catalog[pid].title+'」','已复制，去分享给朋友吧（演示）');
+      copyText(id==='share'?'「'+catalog[pid].title+'」'+catalog[pid].short+'——我在小红花花园完成了一次守护，你也来吧。':'https://c666249.github.io/wish-todo/V2 「'+catalog[pid].title+'」','已复制，去分享给朋友吧（演示）');
       break;
     case 'did':finish(id);break;
     case 'shareLink':
