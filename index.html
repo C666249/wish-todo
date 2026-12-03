@@ -108,8 +108,9 @@ footer{position:sticky;bottom:0;z-index:6;background:color-mix(in srgb,var(--pap
 .qIcon.i4{background:linear-gradient(135deg,#aecb82,#7fa64f)}
 
 /* ---------- project detail ---------- */
-.hero{position:relative;height:min(56vw,300px);min-height:230px}
-.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero{position:relative;height:min(56vw,300px);min-height:230px;background:linear-gradient(135deg,#f7e4d2,#e6efdc 60%,#fdeee2);border-radius:0 0 26px 26px;overflow:hidden}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .5s ease}
+.hero img.ready{opacity:1}
 .heroBar{position:absolute;top:calc(10px + env(safe-area-inset-top));left:10px;right:10px;display:flex;justify-content:space-between;gap:8px}
 .circBtn{width:38px;height:38px;border-radius:50%;background:rgba(255,253,248,.88);backdrop-filter:blur(8px);display:grid;place-items:center;color:var(--ink);box-shadow:0 4px 12px rgba(60,40,20,.2)}
 .circBtn .icon{width:19px;height:19px}
@@ -523,7 +524,7 @@ function projectPage(){
   const pid=state.pid,p=catalog[pid],w=state.wishes[pid];
   const n=doneCount(w),locked=!w;
   return '<div class="pane">'+
-    '<div class="hero"><img src="'+p.img+'" alt="'+p.title+'配图">'+
+    '<div class="hero"><img src="'+p.img+'" alt="'+p.title+'配图" onload="this.classList.add(\'ready\')" onerror="this.classList.add(\'ready\')">'+
       '<div class="heroBar">'+btn(icon('back'),'go:'+(state.from==='garden'?'garden':'home'),'circBtn press','aria-label="返回"')+
       '<span class="row" style="justify-content:flex-end">'+btn(icon('share'),'shareLink','circBtn press','aria-label="分享项目"')+btn(icon('home'),'go:home','circBtn press','aria-label="回到首页"')+'</span></div>'+
     '</div>'+
@@ -1013,6 +1014,11 @@ document.addEventListener('click',e=>{
 /* ---------- boot ---------- */
 if(!Object.hasOwn(pages,state.page))state.page='garden';
 render();
+/* preload project artwork once the garden is idle, so detail pages open instantly */
+(function warmArt(){
+  const run=()=>Object.values(catalog).forEach(p=>{const i=new Image();i.src=p.img;});
+  if('requestIdleCallback' in window)requestIdleCallback(run,{timeout:2500});else setTimeout(run,1200);
+})();
 if(state.page==='garden'&&!Object.keys(state.wishes).length&&!state.flowers){
   setTimeout(()=>notify('欢迎来到小红花花园，点「种下心愿」开始第一份善意。'),700);
 }
