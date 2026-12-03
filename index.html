@@ -72,6 +72,13 @@ function gardenArt(){
     <linearGradient id="leaf-1" x2=".5" y2="1"><stop stop-color="#7b9b4e"/><stop offset="1" stop-color="#355d42"/></linearGradient>
     <radialGradient id="sunwash"><stop stop-color="#fff4ab" stop-opacity=".64"/><stop offset="1" stop-color="#fff4ab" stop-opacity="0"/></radialGradient>
     <radialGradient id="petals"><stop stop-color="#ffe994"/><stop offset="1" stop-color="#efb840"/></radialGradient>
+    <radialGradient id="redPetal" cx="38%" cy="26%" r="76%"><stop stop-color="#ffa079"/><stop offset=".43" stop-color="#e96a54"/><stop offset=".82" stop-color="#c94536"/><stop offset="1" stop-color="#9f362c"/></radialGradient>
+    <radialGradient id="flowerFace" cx="35%" cy="27%" r="76%"><stop stop-color="#fffbe9"/><stop offset=".59" stop-color="#f1dcb6"/><stop offset="1" stop-color="#d1aa87"/></radialGradient>
+    <radialGradient id="catFur" cx="38%" cy="20%" r="83%"><stop stop-color="#f8d5a1"/><stop offset=".46" stop-color="#e8ac6e"/><stop offset="1" stop-color="#ae7045"/></radialGradient>
+    <radialGradient id="catBed" cx="38%" cy="20%" r="90%"><stop stop-color="#f8e3bd"/><stop offset=".5" stop-color="#e6c698"/><stop offset="1" stop-color="#b8976e"/></radialGradient>
+    <linearGradient id="denim" x2="1" y2=".8"><stop stop-color="#a6bac1"/><stop offset=".53" stop-color="#6d919f"/><stop offset="1" stop-color="#416472"/></linearGradient>
+    <radialGradient id="contact"><stop stop-color="#183b33" stop-opacity=".55"/><stop offset="1" stop-color="#183b33" stop-opacity="0"/></radialGradient>
+    <filter id="gardenGrain" x="0%" y="0%" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".63" numOctaves="2" seed="9" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
   </defs>
   <path fill="url(#grove)" d="M0 0h400v500H0z"/>
   <g opacity=".38" fill="#2c5547"><path d="M46 0h27l-8 226-16 1zm78 0h23l8 222-21 5zm94 0h28l-14 233-17-11zm96 0h21l-4 223-18 9z"/><path d="M0 93q81-34 142 10t145-5q61-43 113-33v125H0z"/></g>
@@ -80,8 +87,9 @@ function gardenArt(){
   <ellipse cx="97" cy="192" rx="80" ry="35" fill="#587966"/><ellipse cx="97" cy="188" rx="72" ry="28" fill="url(#water)"/>
   <g fill="none" stroke="#d8f4d8" stroke-width="2"><ellipse class="pondRipple" cx="96" cy="187" rx="54" ry="13"/><ellipse class="pondRipple" cx="96" cy="187" rx="46" ry="11"/></g>
   <path d="M54 192q13-7 23 1-11 7-23-1m62-15q11-7 19 0-8 7-19 0" fill="#7eaa59"/><path d="M85 195q13-9 25-3l-4 3 4 3q-14 3-25-3" fill="#ffd392"/>
-  <ellipse cx="296" cy="304" rx="95" ry="31" fill="#547851" opacity=".47"/>
+  <ellipse cx="296" cy="299" rx="111" ry="35" fill="url(#contact)"/>
   <path d="M234 287q17-14 19-34l-1-66q15-32 48-32 37 1 52 36l8 65q7 20 21 27-52 17-147 4z" fill="url(#wood)"/>
+  <path d="M247 281q15-12 15-40v-44m51-17q-7 23-4 38m30-32q-4 29 4 53l7 28m-2-80q-2 26 5 46l7 29m-32-35q-3 21 4 47" stroke="#593d31" stroke-opacity=".31" fill="none" stroke-linecap="round"/><path d="M257 199q15-31 46-34m37 73q2 21 10 32" stroke="#f3d29d" stroke-opacity=".42" stroke-width="2" fill="none"/>
   <path d="M261 259q-2-34 16-39 27-8 31 23v35h-49z" fill="#68483d"/><path d="M265 277v-31q3-23 19-23 19 3 20 23v31z" fill="#c28e62"/><path d="M275 230v44m12-49v49m12-41v41" stroke="#9c694d" stroke-width="2"/><circle cx="294" cy="254" r="2.6" fill="#ffdc9a"/>
   <circle cx="326" cy="207" r="17" fill="#6c4e3b"/><circle cx="326" cy="207" r="13" fill="#ffe4a2"/><path d="M313 207h26m-13-13v26" stroke="#a67354" stroke-width="3"/>
   <path d="M233 284q46-14 76-1l23 12q-41 15-93 4l-10-7z" fill="#dbbc83"/>
@@ -93,14 +101,15 @@ function gardenArt(){
   <g class="sunflower"><path d="M138 380q1-27-1-58" stroke="#56814c" stroke-width="4" fill="none"/><path d="M138 363q-13-24-34-18 8 15 34 18m0-8q17-20 33-16-8 14-33 16" fill="#6b974e"/>${petals(137,323,14,'url(#petals)')}<circle cx="137" cy="323" r="10" fill="#8b5e37"/><circle cx="137" cy="323" r="6" fill="#705030"/></g>
   <g>${leaves}</g><g class="glint" fill="#ffeaa4"><circle cx="178" cy="264" r="2.1"/><circle cx="218" cy="318" r="2.5"/><circle cx="77" cy="314" r="1.8"/><circle cx="206" cy="112" r="2"/></g>
   <g transform="translate(71 270)" role="img" aria-label="睡在软垫上的橘猫">
-    <ellipse cy="16" rx="37" ry="13" fill="#55744b" opacity=".3"/><ellipse cy="10" rx="34" ry="15" fill="#d6a979"/><ellipse cy="6" rx="34" ry="13" fill="#ffe1a7"/>
-    <g class="catBreath"><ellipse cx="-6" cy="-4" rx="23" ry="15" fill="#eaa453"/><path d="M-20-14q8 4 7 12m3-15q6 4 6 11m3-11q6 4 5 8" stroke="#be703d" stroke-width="3" fill="none" stroke-linecap="round"/><path class="catTail" d="M-17-1q-16 10 12 14 10 1 15-4" stroke="#cf8546" stroke-width="7" fill="none" stroke-linecap="round"/>
-    <path d="M3-6 6-20l9 8 11-5v14" fill="#d88a47"/><ellipse cx="16" cy="-4" rx="14" ry="11" fill="#f5b86d"/><path d="M8-4q2 2 4 0m6 1q2 2 4 0m-7 3 2 1" stroke="#77462d" fill="none" stroke-linecap="round"/><ellipse cx="14" cy="8" rx="10" ry="4" fill="#ffe5b7"/></g>
+    <ellipse cy="16" rx="42" ry="15" fill="url(#contact)"/><ellipse cy="10" rx="35" ry="15" fill="#b6976e"/><ellipse cy="6" rx="35" ry="13" fill="url(#catBed)"/><ellipse cy="6" rx="26" ry="8" fill="url(#contact)"/>
+    <g class="catBreath"><ellipse cx="-6" cy="-4" rx="23" ry="15" fill="url(#catFur)"/><path d="M-20-14q8 4 7 12m3-15q6 4 6 11m3-11q6 4 5 8" stroke="#aa663e" stroke-opacity=".58" stroke-width="3" fill="none" stroke-linecap="round"/><path class="catTail" d="M-17-1q-16 10 12 14 10 1 15-4" stroke="#bf864e" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <path d="M3-6 6-20l9 8 11-5v14" fill="url(#catFur)"/><path d="m7-17 5 5-6 2m18-5-5 4 5 2" fill="#d79d7c"/><ellipse cx="16" cy="-4" rx="14" ry="11" fill="url(#catFur)"/><ellipse cx="16" cy="1" rx="8" ry="4" fill="#f6dbaf"/><path d="M8-4q2 2 4 0m6 1q2 2 4 0m-7 3 2 1m-6 1-8-1m8 3-7 2m17-3 8-1m-8 3 7 2" stroke="#78513d" stroke-width=".65" fill="none" stroke-linecap="round"/><ellipse cx="14" cy="8" rx="10" ry="4" fill="url(#catBed)"/></g>
   </g>
   <g transform="translate(316 350)" role="img" aria-label="蹦蹦跳跳的小红花">
-    <ellipse cy="13" rx="23" ry="6" fill="#658461" opacity=".38"/>
-    <g class="flowerHop"><path d="M-11 4v7m20-7v7" stroke="#edac54" stroke-width="8" stroke-linecap="round"/><rect x="-14" y="-16" width="28" height="23" rx="9" fill="#739ca9"/><path d="M-12-10q-7 2-10-4m32 5q7 1 12-4" stroke="#ffedc8" stroke-width="6" fill="none" stroke-linecap="round"/>${petals(0,-31,13,'#ee6953')}<circle cy="-31" r="11" fill="#fff1cc"/><path d="M-5-33v1m10-1v1m-8 4q3 3 6 0" fill="none" stroke="#784638" stroke-width="1.6" stroke-linecap="round"/></g>
+    <ellipse cy="13" rx="28" ry="8" fill="url(#contact)"/>
+    <g class="flowerHop"><path d="M-11 4v7m20-7v7" stroke="#ca9349" stroke-width="8" stroke-linecap="round"/><path d="M-13 8h3m17 0h3" stroke="#f8cc80" stroke-width="2" stroke-linecap="round"/><rect x="-14" y="-16" width="28" height="23" rx="9" fill="url(#denim)"/><path d="M-12-10q-7 2-10-4m32 5q7 1 12-4" stroke="#f0dcba" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M-9-11h18m-7 3v8m-11-7q3 3 6 2" fill="none" stroke="#bdd0ce" stroke-opacity=".74"/>${petals(0,-31,13,'url(#redPetal)')}<circle cy="-31" r="11" fill="url(#flowerFace)"/><path d="M-5-33v1m10-1v1m-8 4q3 3 6 0" fill="none" stroke="#784638" stroke-width="1.6" stroke-linecap="round"/></g>
   </g>
+  <rect width="400" height="500" filter="url(#gardenGrain)" opacity=".12" style="mix-blend-mode:soft-light" pointer-events="none"/>
   </svg>`;
 }
 const taskList=[['caption','校对字幕','产出型任务 · 校对项目记录字幕','video'],['quiz','每日益答','学习一个公益小知识','book'],['steps','运动捐步','每日 6,000 步，走路也能做公益','shoe'],['animal','野生动物标注','识别红外相机里的梅花鹿','paw'],['read','读一篇文章','了解助学金如何使用','book']];
