@@ -260,6 +260,9 @@ footer{position:sticky;bottom:0;z-index:6;background:color-mix(in srgb,var(--pap
 #toast:empty{display:none}
 /* when a page has a sticky action button, lift the toast above it */
 body:has(#ft .cta) #toast{bottom:calc(158px + env(safe-area-inset-bottom))}
+/* the garden screen keeps its four quick entries at the bottom, so announce from the top there */
+body:has(.quick) #toast{top:calc(80px + env(safe-area-inset-top));bottom:auto;animation:toastDrop .42s cubic-bezier(.2,.85,.3,1.05) both}
+@keyframes toastDrop{from{opacity:0;transform:translate(-50%,-12px)}to{opacity:1;transform:translate(-50%,0)}}
 dialog{border:0;border-radius:22px;background:var(--paper);color:inherit;width:min(90vw,330px);padding:18px}
 dialog::backdrop{background:rgba(46,34,26,.46)}
 dialog[open]{animation:mPop 320ms cubic-bezier(.22,1.27,.45,1) both}
