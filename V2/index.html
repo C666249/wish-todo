@@ -1124,7 +1124,7 @@ render();
   if('requestIdleCallback' in window)requestIdleCallback(run,{timeout:2500});else setTimeout(run,1200);
 })();
 if(state.page==='garden'&&!Object.keys(state.wishes).length&&!state.flowers){
-  setTimeout(()=>notify('欢迎来到小红花花园，点「种下心愿」开始第一份善意。'),700);
+  setTimeout(()=>{if(state.page==='garden')notify('欢迎来到小红花花园，点「种下心愿」开始第一份善意。');},700);
 }
 </script>
 </body>
