@@ -19,11 +19,11 @@
 
 手机浏览器直接打开即可，进度存在本机 localStorage。
 
-> 主仓库是 `Lily1788/wish-todo`，当前版本由 `C666249` 账号以 fork 发布（`C666249/wish-todo`），Pages 从 fork 的 `main` 构建。`v2/` 目录与根目录内容一致，仅把配图路径改为 `../assets/`。
+> 主仓库是 `Lily1788/wish-todo`，当前版本由 `C666249` 账号以 fork 发布（`C666249/wish-todo`），Pages 从 fork 的 `main` 构建。`V2/` 目录与根目录内容一致，仅把配图路径改为 `../assets/`。GitHub Pages 区分大小写，路径必须是 `V2`。
 
 ## 本地运行
 
-直接双击 `index.html` 即可（配图在 `assets/`）。`v2/index.html` 需要连同上级目录一起打开，否则取不到 `../assets/`。
+直接双击 `index.html` 即可（配图在 `assets/`）。`V2/index.html` 需要连同上级目录一起打开，否则取不到 `../assets/`。
 
 ## 动效
 
